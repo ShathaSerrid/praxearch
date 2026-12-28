@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="search_app/static/logo.png" alt="Praxearch" width="300">
+  <img src="docs/logo.png" alt="Praxearch" width="320">
 </p>
 
 <p align="center">
@@ -14,7 +14,9 @@
   <a href="docs/praxearch-presentation.pdf">Slides</a>
 </p>
 
-![Praxearch results for "neck mass", shown with made-up sample cases](docs/screenshot.png)
+![Praxearch search results for "neck mass"](docs/screenshot.png)
+
+<p align="center"><em>The cases in this screenshot are made up.</em></p>
 
 Built by **Chada Serrid** and **Entessar Bayasseh** for CpE 421, Information Retrieval and Organization, at Kuwait University (Spring 2026), supervised by Dr. Mohamed Allaho and Eng. Maryam Aljame. The slides are in [docs/praxearch-presentation.pdf](docs/praxearch-presentation.pdf).
 
