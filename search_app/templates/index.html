@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if query or diagnosis %}{{ query or diagnosis }} · {% endif %}Praxearch</title>
+  <link rel="icon" href="{{ url_for('static', filename='icon.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a href="{{ url_for('index') }}"><img class="logo" src="{{ url_for('static', filename='logo.png') }}" alt="Praxearch"></a>
+      <h1>Medical Education Search Engine for OSCE Cases</h1>
+      <img class="crest" src="{{ url_for('static', filename='ku.png') }}" alt="Kuwait University">
+    </div>
+  </header>
+
+  <div class="wrap columns">
+    <main>
+      <form id="search" class="card" action="{{ url_for('index') }}" role="search">
+        <div class="field">
+          <input name="q" type="search" value="{{ query }}" maxlength="200" aria-label="Search cases"
+                 placeholder="Search by diagnosis, symptoms, title, or case content…" {% if not query %}autofocus{% endif %}>
+          <button>Search</button>
+        </div>
+        <p id="try">Try searching for:</p>
+        <ul class="chips" aria-labelledby="try">
+          {% for term in suggestions %}<li><a href="{{ link(q=term) }}">{{ term }}</a></li>{% endfor %}
+        </ul>
+      </form>
+
+      {% if error %}
+      <p class="status"><strong>The search index isn’t answering.</strong> Start Solr, then search again. Praxearch is looking for it at <code>{{ solr_url }}</code>.</p>
+
+      {% elif results %}
+      <p class="status">
+        {% if results.total %}{{ results.total }} case{{ '' if results.total == 1 else 's' }} found{% else %}No cases found{% endif %}{% if query %} for “{{ query }}”{% endif %}{% if diagnosis %} with diagnosis “{{ diagnosis }}”{% endif %}.
+        {% if not results.total %}Try fewer words, or check the spelling.{% endif %}
+      </p>
+      {% for case in results.cases %}
+      <article class="card">
+        <h2>{% if case.url %}<a href="{{ case.url }}" target="_blank" rel="noopener noreferrer">{{ case.title }}</a>{% else %}{{ case.title }}{% endif %}</h2>
+        <p class="diagnosis"><span>Final diagnosis:</span> {{ case.diagnosis }}</p>
+        <p class="snippet">{{ case.snippet }}</p>
+        <p class="source">Source: {{ case.source }}</p>
+      </article>
+      {% endfor %}
+      {% if pages > 1 %}
+      <nav class="pages" aria-label="Result pages">
+        {% if page > 1 %}<a href="{{ link(page=page - 1) }}">Previous</a>{% endif %}
+        <span>Page {{ page }} of {{ pages }}</span>
+        {% if page < pages %}<a href="{{ link(page=page + 1) }}">Next</a>{% endif %}
+      </nav>
+      {% endif %}
+
+      {% else %}
+      <p class="status">Type a keyword to search for OSCE cases.</p>
+      {% endif %}
+    </main>
+
+    <aside class="card">
+      <h2>Refine Results</h2>
+      <label for="diagnosis">Final Diagnosis</label>
+      <input id="diagnosis" name="diagnosis" form="search" value="{{ diagnosis }}" maxlength="200" placeholder="Example: diabetes">
+      <label for="sort">Sort Results</label>
+      <select id="sort" name="sort" form="search" {% if results %}onchange="this.form.submit()"{% endif %}>
+        {% for value, name in sorts.items() %}<option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+      <label for="rows">Results Per Page</label>
+      <select id="rows" name="rows" form="search" {% if results %}onchange="this.form.submit()"{% endif %}>
+        {% for size in page_sizes %}<option value="{{ size }}" {% if size == rows %}selected{% endif %}>{{ size }} Results</option>{% endfor %}
+      </select>
+      <a class="clear" href="{{ link(diagnosis='', sort='', rows='') }}">Clear Filters</a>
+    </aside>
+  </div>
+
+  <footer class="wrap">
+    <p>Developed by Chada Serrid and Entessar Bayasseh.</p>
+    <p>Supervised by Dr. Mohamed Allaho and Eng. Maryam Aljame.</p>
+    <p>Part of CpE 421, Information Retrieval and Organization, Spring Semester 2026.</p>
+  </footer>
+</body>
+</html>

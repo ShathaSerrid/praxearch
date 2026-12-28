@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+.scrapy/
+.env
+
+# crawled data: the case texts belong to their original websites
+*.json
+*.jsonl
+*.csv

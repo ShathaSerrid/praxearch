@@ -1,0 +1,5 @@
+Flask>=3.0
+itemadapter>=0.9
+pysolr>=3.10
+requests>=2.31
+Scrapy>=2.11
